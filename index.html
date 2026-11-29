@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Macau in a Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trip planner app for three friends — confident, nightlife-ready, practical.
+   IDEA: the TREK planner screen — hero trip card, glass stat bar, day timeline beside a live route map.
+   PICTURE: a night skyline of Macau (Ruins of St Paul's, Grand Lisboa lotus, Eiffel) over the dark hero; a drawn route map of the peninsula, Taipa and Cotai.
+   COLOUR and TYPE: zinc night #09090b, glass panels, warm Macau gold #f5b544 accent, route violet #8b7bff; Poppins.
+   LAYOUT: hero card → stat bar → timeline left + sticky map right → local picks → know-before-you-go → budget. */
+:root{color-scheme:dark;--bg:#09090b;--panel:#17171a;--panel2:#1f1f23;--line:#2a2a30;--ink:#f4f4f5;--mute:#a1a1aa;--gold:#f5b544;--vio:#8b7bff;--red:#ef5a5a;--grn:#4ccf7c;--blu:#4ea3ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 60px}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.pills{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin-left:auto}
+.pills a{color:var(--mute);text-decoration:none;font-size:13.5px;padding:8px 12px;border-radius:10px}
+.pills a:hover,.pills a:focus-visible{background:var(--panel2);color:var(--ink);outline:none}
+.hero{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);min-height:430px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+.hero svg.sky{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;top:20px;left:20px;font-size:12px;font-weight:600;border:1px solid #ffffff55;border-radius:99px;padding:6px 12px;background:#0006;backdrop-filter:blur(6px)}
+.hero h1{position:relative;font-size:clamp(36px,6.5vw,64px);line-height:1.02;margin:0 0 6px;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 4px 30px #000a}
+.hero p.sub{position:relative;margin:0 0 18px;color:#e4e4e7;max-width:60ch}
+.stats{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#18181bcc;backdrop-filter:blur(14px);border:1px solid #ffffff1c;border-radius:18px;padding:14px 8px}
+.stat{text-align:center;padding:4px 10px;border-left:1px solid #ffffff18}
+.stat:first-child{border:0}
+.stat small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.stat b{display:block;font-size:26px;line-height:1.15}
+.stat span{font-size:12px;color:var(--mute)}
+.av{display:flex;justify-content:center;margin:4px 0}
+.av i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;margin-left:-6px;border:2px solid #18181b}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.dayhead{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.dnum{width:42px;height:42px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:18px}
+.dayhead h2{font-size:18px;margin:0;line-height:1.2}
+.dayhead span{font-size:12.5px;color:var(--mute)}
+.tl{list-style:none;margin:0;padding:10px}
+.stop{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;cursor:pointer;border:1px solid transparent;position:relative}
+.stop:hover,.stop.on,.stop:focus-visible{background:var(--panel2);border-color:var(--line);outline:none}
+.stop.on{border-color:var(--gold)}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ico svg{width:20px;height:20px}
+.ico em{position:absolute;bottom:-4px;right:-6px;font-style:normal;font-size:10px;font-weight:700;background:var(--ink);color:#000;border-radius:99px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.st h3{margin:0;font-size:15.5px;line-height:1.3}
+.st h3 small{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:12px;border:1px solid var(--line);background:#0d0d10;border-radius:99px;padding:2px 9px;white-space:nowrap;color:#d4d4d8}
+.chip.t{color:var(--ink);font-weight:600}
+.chip.hot{border-color:#f5b54466;color:var(--gold)}
+.chip.loc{border-color:#4ccf7c55;color:var(--grn)}
+.chip.warn{border-color:#ef5a5a66;color:#ff8a8a}
+.st p{margin:4px 0 0;color:#d4d4d8;font-size:14px}
+.st ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+.move{margin:0 0 0 64px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:8px;padding:2px 0 6px}
+.move::before{content:"";width:2px;height:22px;background:repeating-linear-gradient(var(--vio) 0 4px,transparent 4px 8px);margin-left:-44px;margin-right:30px}
+.mapcard{position:sticky;top:12px;overflow:hidden}
+.maphead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.maphead b{font-size:15px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.fig{position:relative;height:min(78vh,760px);background:#0e1726}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}
+.pin circle.b{stroke:#09090b;stroke-width:2}
+.pin.on circle.b{stroke:var(--gold);stroke-width:3}
+.pin text{font:700 10px Poppins;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lbl{font:600 11px Poppins;fill:#e4e4e7;paint-order:stroke;stroke:#0e1726;stroke-width:4px}
+.area{font:700 13px Poppins;fill:#ffffff44;letter-spacing:.02em}
+.pop{position:absolute;left:12px;right:12px;bottom:12px;background:#18181bee;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;backdrop-filter:blur(8px)}
+.pop b{display:block;font-size:14.5px}
+section h2{font-size:clamp(22px,3vw,30px);margin:42px 0 12px;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mini{padding:16px}
+.mini h3{margin:6px 0 4px;font-size:15.5px}
+.mini p{margin:0;color:#d4d4d8;font-size:14px}
+.mini .chip{display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:600;font-size:12.5px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.mapcard{position:relative;top:0;order:-1}.fig{height:560px}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.stat:nth-child(3){border:0}.hero{min-height:520px}.pills{margin-left:0}.fig{height:500px}}
+@media(prefers-reduced-motion:no-preference){.route{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 2h9l-3 6H2zM12 9h10l-3 6H9zM6 16h9l-3 6H3z" fill="#fff"/></svg>macau trip</div>
+  <div class="pills"><a href="#plan">Plan</a><a href="#picks">Local picks</a><a href="#tips">Before you go</a><a href="#costs">Costs</a></div>
+</nav>
+
+<header class="hero">
+  <svg class="sky" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a24"/><stop offset=".55" stop-color="#2a1a4a"/><stop offset="1" stop-color="#5b2a3a"/></linearGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#c9862a"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#09090b" stop-opacity="0"/><stop offset="1" stop-color="#09090b" stop-opacity=".95"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f5b544" stop-opacity=".55"/><stop offset="1" stop-color="#f5b544" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="430" fill="url(#sk)"/>
+    <g fill="#fff" opacity=".7" id="stars"></g>
+    <circle cx="980" cy="70" r="26" fill="#fff4d6" opacity=".9"/>
+    <!-- far hills -->
+    <path d="M0 300 Q150 250 300 290 T620 280 T900 270 T1200 285 V430 H0Z" fill="#1c1636"/>
+    <!-- Eiffel (Parisian) -->
+    <g transform="translate(1010 120)">
+      <path d="M40 0 L44 0 L60 190 L50 190 L42 90 L34 190 L24 190Z" fill="#c97a2e"/>
+      <path d="M30 120 H54 M34 70 H50" stroke="#ffcf7a" stroke-width="4"/>
+      <circle cx="42" cy="60" r="60" fill="url(#glow)"/>
+    </g>
+    <!-- Grand Lisboa lotus -->
+    <g transform="translate(700 40)">
+      <circle cx="60" cy="70" r="90" fill="url(#glow)"/>
+      <path d="M60 10 C20 60 25 120 40 260 H80 C95 120 100 60 60 10Z" fill="url(#gl)"/>
+      <path d="M60 30 C40 70 45 120 52 260 M60 30 C80 70 75 120 68 260" stroke="#7a4a12" stroke-width="2" fill="none"/>
+      <path d="M0 250 Q60 200 120 250 V290 H0Z" fill="#e8a33c"/>
+    </g>
+    <!-- towers -->
+    <g fill="#241d40"><rect x="560" y="190" width="60" height="140"/><rect x="630" y="160" width="50" height="170"/><rect x="850" y="180" width="70" height="150"/><rect x="930" y="210" width="60" height="120"/></g>
+    <g fill="#ffd98a" opacity=".55" id="wins"></g>
+    <!-- Ruins of St Paul's -->
+    <g transform="translate(120 110)">
+      <path d="M0 220 V90 L40 70 V30 L110 0 L180 30 V70 L220 90 V220Z" fill="#8a6a4a"/>
+      <path d="M0 220 V90 L40 70 V30 L110 0 L180 30 V70 L220 90 V220Z" fill="none" stroke="#c9a57a" stroke-width="3"/>
+      <g fill="#2a1d14"><rect x="30" y="160" width="30" height="60" rx="15"/><rect x="95" y="150" width="30" height="70" rx="15"/><rect x="160" y="160" width="30" height="60" rx="15"/><rect x="100" y="60" width="20" height="40" rx="10"/><rect x="55" y="105" width="16" height="30" rx="8"/><rect x="149" y="105" width="16" height="30" rx="8"/></g>
+      <path d="M-40 220 H260 L280 260 H-60Z" fill="#5b4632"/>
+      <path d="M-20 235 H240 M-35 248 H255" stroke="#3d2f22" stroke-width="3"/>
+    </g>
+    <!-- water + reflections -->
+    <rect y="350" width="1200" height="80" fill="#0e0d22"/>
+    <g stroke="#f5b544" opacity=".35" stroke-width="3"><path d="M745 362 h30 M752 375 h18 M1040 365 h22 M600 370 h20"/></g>
+    <rect width="1200" height="430" fill="url(#fade)"/>
+  </svg>
+  <div class="tag">Gongbei in · Gongbei out</div>
+  <h1>Macau in a Day</h1>
+  <p class="sub">Three friends, one December day. Old-town lanes in the morning, egg tarts and Macanese lunch, Taipa snacks, Cotai lights at night, then home by train.</p>
+  <div class="stats">
+    <div class="stat"><small>Crew</small><div class="av"><i style="background:#8b7bff">F</i><i style="background:#4ccf7c">B</i><i style="background:#f5b544;color:#000">C</i></div><span>3 travellers</span></div>
+    <div class="stat"><small>Best day</small><b>Thu / Fri</b><span>Dec 5 – 23</span></div>
+    <div class="stat"><small>In Macau</small><b>12 h</b><span>9:40 → 21:45</span></div>
+    <div class="stat"><small>Stops</small><b id="nstops">18</b><span>~20k steps</span></div>
+  </div>
+</header>
+
+<div class="grid" id="plan">
+  <div class="card">
+    <div class="dayhead"><div class="dnum">1</div><div><h2>Old Town → Taipa → Cotai → Lights</h2><span>Guangzhou South 07:40 · back at Zhuhai ~22:15</span></div></div>
+    <ol class="tl" id="tl"></ol>
+  </div>
+  <div class="card mapcard">
+    <div class="maphead"><b>Route map</b>
+      <div class="legend"><span><i style="background:var(--red)"></i>Food</span><span><i style="background:var(--grn)"></i>Sights</span><span><i style="background:var(--gold)"></i>Night</span><span><i style="background:var(--blu)"></i>Transit</span></div>
+    </div>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of Macau with numbered stops"></svg><div class="pop" id="pop"><b>Tap a stop</b>The route runs north to south, then back north to the border at night.</div></div>
+  </div>
+</div>
+
+<section id="picks">
+  <h2>Where locals and RedNote are going now</h2>
+  <div class="cards" id="picksgrid"></div>
+  <p class="note">Collected from recent Xiaohongshu day-trip posts (Oct–Nov 2026) and Macau food guides. Hours and prices change, so check before you go.</p>
+</section>
+
+<section id="tips">
+  <h2>Before you go</h2>
+  <div class="cards" id="tipsgrid"></div>
+</section>
+
+<section id="costs">
+  <h2>Rough cost per person</h2>
+  <div class="card" style="overflow:hidden">
+  <table>
+    <thead><tr><th>Item</th><th class="n">MOP</th></tr></thead>
+    <tbody id="cost"></tbody>
+    <tfoot><tr><td>Total in Macau (excl. train)</td><td class="n" id="ctot"></td></tr></tfoot>
+  </table>
+  </div>
+  <p class="note">Estimates only. Train fares: check 12306. MOP and HKD are roughly 1:1, and Alipay / WeChat Pay work almost everywhere except Margaret's (cash only).</p>
+</section>
+</div>
+
+<script>
+{
+const C={food:'#ef5a5a',sight:'#4ccf7c',night:'#f5b544',transit:'#4ea3ff'};
+const I={
+ food:'<path d="M6 2v8a2 2 0 0 0 2 2v10M10 2v8M8 2v6M17 2c-2 0-3 3-3 7h3v13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ sight:'<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="#fff"/>',
+ night:'<path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z" fill="#000"/>',
+ transit:'<rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" stroke="#fff" stroke-width="2"/><circle cx="9" cy="14" r="1" fill="#fff"/><circle cx="15" cy="14" r="1" fill="#fff"/>'
+};
+const S=[
+ {t:'07:40',n:'Guangzhou South',z:'广州南站',c:'transit',lat:null,
+  d:'High-speed or intercity train to Zhuhai Station, about 1 hr. Book all 3 seats on 12306 together.',
+  x:['Book the return train at the same time, aiming for 22:15–22:45'],m:'Train · ~1 hr'},
+ {t:'08:50',n:'Zhuhai Station → Gongbei Port',z:'珠海站 · 拱北口岸',c:'transit',lat:22.2132,lng:113.5414,
+  d:'Follow the signs to the Gongbei exit, not Qingmao. The port is attached to the station. Allow 30–45 min to cross.',
+  x:['Gongbei is open 06:00–01:00','Have your 港澳通行证 + endorsement ready'],m:'Walk through the border'},
+ {t:'09:30',n:'Border Gate → free shuttle',z:'关闸 · 发财车',c:'transit',lat:22.2159,lng:113.5491,
+  d:'Take the free Grand Lisboa shuttle (发财车) from the bus area, about 15 min to the centre.',
+  x:['RedNote tip: the green shuttle, far right of the row'],m:'Free shuttle · 15 min'},
+ {t:'09:50',n:'Grand Lisboa',z:'新葡京',c:'night',lat:22.1907,lng:113.5434,hot:1,
+  d:'The golden lotus tower. Take the classic "high roller" photo from the street, then walk 8 min to Senado Square.',m:'Walk · 8 min'},
+ {t:'10:00',n:'Wong Chi Kei · breakfast',z:'黄枝记',c:'food',lat:22.1942,lng:113.5402,loc:1,
+  d:'70-year-old bamboo-pole noodle house on Senado Square. Order shrimp-roe lo mein, wonton noodles and milk tea.',
+  x:['Opens 9:30, so you\'ll beat the lunch queue'],cost:'~70',m:'Walk · 1 min'},
+ {t:'10:40',n:'Senado Square & St Dominic\'s',z:'议事亭前地 · 玫瑰堂',c:'sight',lat:22.1935,lng:113.5398,hot:1,
+  d:'Wave-pattern pavement, pastel arcades and the Christmas tree. Step inside St Dominic\'s (green doors, free).',m:'Walk uphill · 10 min'},
+ {t:'11:10',n:'Ruins of St Paul\'s',z:'大三巴牌坊',c:'sight',lat:22.1975,lng:113.5409,hot:1,
+  d:'Macau\'s icon. For the group photo, stand on the Love Lane (恋爱巷) slope to the right, or use Uniqlo\'s 2F arched window.',
+  x:['The souvenir street below gives free jerky and almond-cookie samples'],m:'Steps up · 5 min'},
+ {t:'11:30',n:'Mount Fortress',z:'大炮台',c:'sight',lat:22.1968,lng:113.5423,
+  d:'Cannons plus a 360° view, with Grand Lisboa behind. Much quieter than the Ruins. Climb down the spiral stair under the banyan tree.',m:'Walk · 10 min'},
+ {t:'12:00',n:'Calçada da Igreja de São Lázaro',z:'疯堂斜巷',c:'sight',lat:22.1986,lng:113.5453,loc:1,
+  d:'Macaron-coloured Portuguese houses on a cobbled slope, and a top RedNote photo street. Locals get coffee in the little cafés here.',
+  x:['Shoot upward from the bottom of the lane'],m:'Walk · 15 min'},
+ {t:'12:30',n:'Margaret\'s Café e Nata',z:'玛嘉烈蛋挞',c:'food',lat:22.1918,lng:113.5419,hot:1,
+  d:'Egg tarts warm from the oven. Get a box of 6 for the three of you.',
+  x:['CASH only','Closed Wednesdays'],warn:1,cost:'~30',m:'Taxi · 7 min'},
+ {t:'13:15',n:'A Lorcha · lunch',z:'船屋葡国餐厅',c:'food',lat:22.1870,lng:113.5312,
+  d:'Michelin-listed Macanese by A-Ma Temple. Order seafood rice, oxtail stew, bacalhau cakes, African chicken and cold beer.',
+  x:['Book: +853 2831 3193','Lunch 12:30–15:00, closed Tuesdays'],warn:1,cost:'~200',m:'Cross the road'},
+ {t:'14:40',n:'A-Ma Temple',z:'妈阁庙',c:'sight',lat:22.1862,lng:113.5313,
+  d:'Macau\'s oldest temple, the place the city is named after. Free. Look up at the incense coils.',m:'LRT Barra → Cotai West · ~15 min'},
+ {t:'15:20',n:'Taipa Houses',z:'龙环葡韵',c:'sight',lat:22.1538,lng:113.5594,
+  d:'Five mint-green Portuguese villas facing the Cotai skyline. Free.',x:['Closed Mondays'],warn:1,m:'Walk · 6 min'},
+ {t:'15:50',n:'Rua do Cunha snack street',z:'官也街',c:'food',lat:22.1530,lng:113.5568,hot:1,
+  d:'Tai Lei Loi Kei\'s pork chop bun (plain bun beats the pineapple bun), plus Céleste\'s viral "ice-fire" egg tart and serradura.',
+  x:['Céleste is open 11–19 and runs out','Ask for gloves at Tai Lei Loi Kei'],cost:'~120',m:'Walk · 15 min'},
+ {t:'17:00',n:'The Venetian',z:'威尼斯人',c:'night',lat:22.1470,lng:113.5598,hot:1,
+  d:'Indoor canals under a painted sky (3F bridge photo). Early dinner at the food court, and Lord Stow\'s tart here with no queue.',cost:'~100',m:'Indoor bridge · 5 min'},
+ {t:'18:15',n:'The Londoner → The Parisian',z:'伦敦人 · 巴黎人',c:'night',lat:22.1437,lng:113.5620,hot:1,
+  d:'Big Ben and the red bus, then the Eiffel Tower lights up after dark. Shoot up from the garden benches facing the tower.',m:'Taxi · 5 min'},
+ {t:'19:00',n:'Wynn Palace SkyCab & fountain',z:'永利皇宫缆车',c:'night',lat:22.1476,lng:113.5714,hot:1,
+  d:'A free cable car glides over the lake while the music fountain plays below. Stop at MGM Cotai next door for free milk tea.',
+  x:['Casino floors are 21+ with ID'],m:'Taxi · 15 min'},
+ {t:'20:15',n:'Nam Van Lake · Light up Macao',z:'南湾湖 · 光影节',c:'night',lat:22.1849,lng:113.5409,hot:1,
+  d:'The city\'s light-art festival (Dec 5 – Jan 10, about 6–10 pm). Walk the waterfront, then see Wynn Macau\'s Tree of Prosperity show.',m:'Taxi · 15 min'},
+ {t:'21:40',n:'Border Gate → Zhuhai → home',z:'关闸 · 拱北',c:'transit',lat:22.2150,lng:113.5480,ret:1,
+  d:'Cross back at Gongbei (open till 01:00) and walk into Zhuhai Station for your booked train.',x:['If you\'re late, there are many later Zhuhai trains, so check 12306']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let k=0;S.forEach(s=>{if(s.lat)s.k=++k});
+document.getElementById('nstops').textContent=S.length;
+document.getElementById('tl').innerHTML=S.map((s,i)=>`
+<li><div class="stop" tabindex="0" data-i="${i}">
+ <div class="ico" style="background:${C[s.c]}"><svg viewBox="0 0 24 24">${I[s.c]}</svg>${s.k?`<em>${s.k}</em>`:''}</div>
+ <div class="st"><h3>${esc(s.n)}<small>${esc(s.z)}</small></h3>
+  <div class="meta"><span class="chip t">${s.t}</span>${s.hot?'<span class="chip hot">Hot spot</span>':''}${s.loc?'<span class="chip loc">Local favourite</span>':''}${s.warn?'<span class="chip warn">Check days</span>':''}${s.cost?`<span class="chip">MOP ${s.cost}</span>`:''}</div>
+  <p>${esc(s.d)}</p>${s.x?`<ul>${s.x.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
+ </div></div>${s.m?`<div class="move">${esc(s.m)}</div>`:''}</li>`).join('');
+
+/* map */
+const svg=document.getElementById('map'),fig=document.getElementById('fig'),pop=document.getElementById('pop');
+const B={n:22.222,s:22.128,w:113.522,e:113.585};
+const land=[
+ [[22.222,113.522],[22.222,113.585],[22.2165,113.585],[22.2165,113.552],[22.2135,113.540],[22.217,113.522]],
+ [[22.2165,113.552],[22.213,113.557],[22.205,113.5595],[22.196,113.5585],[22.189,113.553],[22.1835,113.5455],[22.1825,113.537],[22.1845,113.529],[22.1915,113.5305],[22.200,113.5335],[22.208,113.5375],[22.2135,113.540]],
+ [[22.1665,113.546],[22.168,113.558],[22.166,113.574],[22.161,113.585],[22.128,113.585],[22.128,113.5505],[22.140,113.5485],[22.155,113.5465]],
+ [[22.170,113.522],[22.170,113.5375],[22.150,113.5445],[22.128,113.5465],[22.128,113.522]]
+];
+const areas=[['ZHUHAI',22.219,113.528],['MACAU PENINSULA',22.205,113.530],['TAIPA',22.163,113.561],['COTAI',22.140,113.566],['HENGQIN',22.150,113.527]];
+const bridges=[[[22.1835,113.5455],[22.1665,113.552]],[[22.189,113.553],[22.166,113.565]],[[22.196,113.5585],[22.163,113.578]]];
+let sel=-1,P;
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight,pad=22;
+ const kx=Math.cos(22.17*Math.PI/180);
+ const sw=(B.e-B.w)*kx,sh=B.n-B.s;
+ const sc=Math.min((W-2*pad)/sw,(H-2*pad)/sh);
+ const ox=(W-sw*sc)/2,oy=(H-sh*sc)/2;
+ P=(la,lo)=>[ox+(lo-B.w)*kx*sc,oy+(B.n-la)*sc];
+ const poly=p=>p.map(q=>P(q[0],q[1]).join(',')).join(' ');
+ const pts=S.filter(s=>s.lat);
+ const out=pts.filter(s=>!s.ret),back=[pts[pts.length-2],pts[pts.length-1]];
+ const path=a=>a.map((s,i)=>(i?'L':'M')+P(s.lat,s.lng).map(v=>v.toFixed(1)).join(' ')).join('');
+ const small=W<520;
+ svg.innerHTML=`<rect width="${W}" height="${H}" fill="#0e1726"/>
+ ${land.map(l=>`<polygon points="${poly(l)}" fill="#1b2230" stroke="#2c3546" stroke-width="1.5"/>`).join('')}
+ ${bridges.map(b=>`<line x1="${P(...b[0])[0]}" y1="${P(...b[0])[1]}" x2="${P(...b[1])[0]}" y2="${P(...b[1])[1]}" stroke="#3a4458" stroke-width="3"/>`).join('')}
+ ${areas.map(a=>{const p=P(a[1],a[2]);return `<text class="area" x="${p[0]}" y="${p[1]}">${small?a[0].split(' ')[0]:a[0]}</text>`}).join('')}
+ <path d="${path(out)}" fill="none" stroke="#8b7bff" stroke-width="3" class="route" stroke-linejoin="round"/>
+ <path d="${path(back)}" fill="none" stroke="#f5b544" stroke-width="2.5" class="route" opacity=".8"/>
+ ${S.map((s,i)=>{if(!s.lat)return'';const p=P(s.lat,s.lng),r=small?10:12;return `<g class="pin${sel===i?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle class="b" cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${C[s.c]}"/><text x="${p[0]}" y="${p[1]}">${s.k}</text>${!small&&sel===i?`<text class="lbl" x="${p[0]+16}" y="${p[1]}" style="text-anchor:start">${esc(s.n)}</text>`:''}</g>`}).join('')}
+ <text class="lbl" x="${W-12}" y="${H-90}" style="text-anchor:end;fill:#a1a1aa;font-weight:500">Schematic · positions to scale</text>`;
+}
+function pick(i,scroll){
+ sel=i;draw();const s=S[i];
+ pop.innerHTML=`<b>${s.k?s.k+'. ':''}${esc(s.n)} · ${s.t}</b>${esc(s.d)}`;
+ document.querySelectorAll('.stop').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+ if(scroll){const el=document.querySelector(`.stop[data-i="${i}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(+g.dataset.i,true)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i,true)}});
+document.getElementById('tl').addEventListener('click',e=>{const st=e.target.closest('.stop');if(st)pick(+st.dataset.i,false)});
+document.getElementById('tl').addEventListener('keydown',e=>{const st=e.target.closest('.stop');if(st&&e.key==='Enter')pick(+st.dataset.i,false)});
+
+/* hero stars + windows */
+let st='';for(let i=0;i<70;i++){st+=`<circle cx="${(i*173)%1200}" cy="${(i*67)%220}" r="${i%5?1:1.8}"/>`}document.getElementById('stars').innerHTML=st;
+let w='';[[560,190,60,140],[630,160,50,170],[850,180,70,150],[930,210,60,120]].forEach(([x,y,ww,h],j)=>{for(let a=y+12;a<y+h-10;a+=16)for(let b=x+8;b<x+ww-8;b+=14)if((a*7+b*3+j)%5<2)w+=`<rect x="${b}" y="${a}" width="6" height="8"/>`});document.getElementById('wins').innerHTML=w;
+
+/* picks */
+const picks=[
+ ['Local favourite','Calçada de São Lázaro 疯堂斜巷','Pastel houses and cobbles, now RedNote\'s top photo lane. Quieter than the Ruins.','loc'],
+ ['Local favourite','Wong Chi Kei 黄枝记','A bamboo-pole noodle house since the 1940s. Locals order the shrimp-roe lo mein.','loc'],
+ ['Local favourite','Chan Kei noodle stall 陈记面档','Pork-neck noodles that come up again and again in local lists. Swap in for breakfast if you like.','loc'],
+ ['Local favourite','Rua da Felicidade 福隆新街','Red-shuttered old street off San Ma Lo, with jerky and almond-cookie shops. Easy detour after Senado.','loc'],
+ ['Trending','Céleste "ice-fire" egg tart 天羽','2026\'s viral tart: brûlée top, ice-cream centre. Taipa old town, 11:00–19:00.','hot'],
+ ['Trending','Wynn Palace SkyCab','Free cable car over the fountain, the most-saved night shot on RedNote.','hot'],
+ ['Trending','Tree of Prosperity 永利发财树','Golden tree show at Wynn Macau. Weekdays hourly, weekends every 30 min, 12:00–22:00.','hot'],
+ ['Free perk','Hotel freebies','MGM gives out free milk tea and resort shuttles are free. Casino floors need 21+ and ID.','hot']
+];
+document.getElementById('picksgrid').innerHTML=picks.map(p=>`<div class="card mini"><span class="chip ${p[3]}">${esc(p[0])}</span><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p></div>`).join('');
+
+const tips=[
+ ['Pick the right day','Thursday or Friday is best. A Lorcha is closed Tuesdays, Margaret\'s Wednesdays and Taipa Houses Mondays. Gongbei is packed on weekends and Dec 24–25.'],
+ ['Documents','港澳通行证 with a valid Macau endorsement. Casino floors need 21+ with ID.'],
+ ['Money','Alipay and WeChat Pay work almost everywhere. Bring ~MOP/HKD 200 cash for Margaret\'s and street stalls.'],
+ ['Getting around','The old town is all walkable. LRT Barra → Cotai West crosses to Taipa. Taxis are hard at night, so use the free hotel shuttles.'],
+ ['Border timing','Allow 30–45 min each way at Gongbei. Book a return train with buffer, around 22:15–22:45.'],
+ ['Pace','About 20k steps. Wear proper shoes and charge your power bank. December evenings are cool (~15 °C), so bring a light jacket.']
+];
+document.getElementById('tipsgrid').innerHTML=tips.map(t=>`<div class="card mini"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
+
+const cost=[['Breakfast · Wong Chi Kei',70],['Egg tarts',30],['Lunch · A Lorcha (shared)',200],['Taipa snacks',120],['Dinner · Venetian food court',100],['LRT + 3 taxis (split 3 ways)',60],['Drinks and extra snacks',60]];
+document.getElementById('cost').innerHTML=cost.map(c=>`<tr><td>${esc(c[0])}</td><td class="n">${c[1]}</td></tr>`).join('');
+document.getElementById('ctot').textContent='~'+cost.reduce((a,c)=>a+c[1],0);
+}
+</script>
+</body>
+</html>
