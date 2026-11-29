@@ -279,7 +279,7 @@ const svg=document.getElementById('map'),fig=document.getElementById('fig'),pop=
 const MO=['train','walk','car','walk','walk','walk','walk','walk','walk','car','walk','lrt','walk','walk','walk','car','car','car',null];
 const SN=['Guangzhou South','Zhuhai Station','Border Gate','Grand Lisboa','Wong Chi Kei','Senado Square','St Paul\'s','Mount Fortress','São Lázaro','Margaret\'s','A Lorcha','A-Ma Temple','Taipa Houses','Rua do Cunha','Venetian','Parisian','Wynn Palace','Nam Van Lake','Border Gate'];
 S.forEach((s,i)=>{s.mo=MO[i];s.sn=SN[i]});
-const VIEWS={all:{n:22.221,s:22.129,w:113.524,e:113.584},old:{n:22.2005,s:22.1822,w:113.5292,e:113.5488},cotai:{n:22.1578,s:22.1412,w:113.5522,e:113.5748}};
+const VIEWS={all:{n:22.2265,s:22.129,w:113.524,e:113.584},old:{n:22.2005,s:22.1822,w:113.5292,e:113.5488},cotai:{n:22.1578,s:22.1412,w:113.5522,e:113.5748}};
 const cur={...VIEWS.all};let view='all',sel=-1,anim=0;
 const KX=Math.cos(22.17*Math.PI/180);
 const ZH=[[22.24,113.50],[22.24,113.60],[22.2178,113.60],[22.2176,113.572],[22.2170,113.560],[22.2166,113.551],[22.2163,113.546],[22.2145,113.541],[22.2152,113.534],[22.2190,113.526],[22.2200,113.50]];
@@ -342,8 +342,8 @@ function draw(){
   if(Math.hypot(p[0]-o[0],p[1]-o[1])>2)pinsSvg+=`<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(p[0])}" y2="${f(p[1])}" stroke="#ffffff70" stroke-width="1.2"/><circle cx="${f(o[0])}" cy="${f(o[1])}" r="2.6" fill="#fff"/>`;
   pinsSvg+=`<g class="pin${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}">${on?`<circle class="pulse" cx="${f(p[0])}" cy="${f(p[1])}" r="${r+5}" fill="none" stroke="${C[s.c]}" stroke-width="2"/>`:''}<circle class="b" cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${C[s.c]}" filter="url(#sh)"/><text x="${f(p[0])}" y="${f(p[1])}" style="fill:${s.c==='night'?'#09090b':'#fff'}">${s.k}</text></g>`}
  g.push(pinsSvg,tags);
- const km=sc/111.32,sb=km>220?.5:(km>70?1:2),sw=sb*km;
- g.push(`<g transform="translate(14 22)"><rect x="-6" y="-12" width="${f(sw+58)}" height="26" rx="9" fill="#09090bcc" stroke="#ffffff14"/><path d="M0 4H${f(sw)}M0 0V4M${f(sw)} 0V4" stroke="#e4e4e7" stroke-width="2" fill="none"/><text class="sc" x="${f(sw+8)}" y="6">${sb<1?'500 m':sb+' km'}</text></g>`);
+ const km=sc/111.32,sb=[2,1,.5,.2,.1].find(v=>v*km<=80)||.1,sw=sb*km;
+ g.push(`<g transform="translate(14 22)"><rect x="-6" y="-12" width="${f(sw+58)}" height="26" rx="9" fill="#09090bb3" stroke="#ffffff14"/><path d="M0 4H${f(sw)}M0 0V4M${f(sw)} 0V4" stroke="#e4e4e7" stroke-width="2" fill="none"/><text class="sc" x="${f(sw+8)}" y="6">${sb<1?sb*1000+' m':sb+' km'}</text></g>`);
  g.push(`<g transform="translate(${W-28} 30)"><circle r="17" fill="#09090bcc" stroke="#ffffff14"/><path d="M0 -11L5 3H-5Z" fill="#ef5a5a"/><path d="M0 11L5 -1H-5Z" fill="#52525b"/><text class="sc" x="0" y="-21" text-anchor="middle">N</text></g>`);
  svg.innerHTML=g.join('');
 }
