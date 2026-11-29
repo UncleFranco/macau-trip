@@ -60,7 +60,9 @@ nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .st p{margin:4px 0 0;color:#d4d4d8;font-size:14px}
 .st ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
 .move{margin:0 0 0 64px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:8px;padding:2px 0 6px}
-.move::before{content:"";width:2px;height:22px;background:repeating-linear-gradient(var(--vio) 0 4px,transparent 4px 8px);margin-left:-44px;margin-right:30px}
+.move::before{content:"";flex:none;width:2px;height:30px;background:repeating-linear-gradient(var(--vio) 0 4px,transparent 4px 8px);margin-left:-44px;margin-right:30px}
+.move{flex-wrap:wrap;row-gap:2px}.mi{display:inline-flex;align-items:center;gap:6px;background:#0d0d10;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 7px;color:#d4d4d8;white-space:nowrap}.mi b{color:var(--ink)}.mi svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mz{color:var(--mute);font-size:12.5px}
+.move.walk .mi svg{color:#b4a8ff}.move.lrt .mi svg,.move.train .mi svg,.move.bus .mi svg{color:var(--blu)}.move.car .mi svg{color:var(--gold)}.move.border .mi svg{color:var(--grn)}
 .mapcard{position:sticky;top:12px;overflow:hidden}
 .maphead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
 .maphead b{font-size:15px}
@@ -263,6 +265,9 @@ const S=[
  {t:'21:40',n:'Border Gate → Zhuhai → home',z:'关闸 · 拱北',c:'transit',lat:22.2150,lng:113.5480,ret:1,
   d:'Cross back at Gongbei (open till 01:00) and walk into Zhuhai Station for your booked train.',x:['If you\'re late, there are many later Zhuhai trains, so check 12306']}
 ];
+const MI={train:'<path d="M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 10h16M8 21l2-4M16 21l-2-4"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="M11 21l2-6-3-3 1-5 4 4 3 1M9 12l-2 4"/>',car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 21v-3M17 21v-3"/>',lrt:'<rect x="6" y="2" width="12" height="15" rx="3"/><path d="M6 10h12M9 21l1.5-4M15 21l-1.5-4"/>',border:'<path d="M4 21V5l8-3 8 3v16M9 21v-6h6v6"/>'};
+const MV=[['train','~1 hr','高铁 约1小时'],['border','30–45 min','过关 约30–45分钟'],['bus','15 min','免费发财车 约15分钟'],['walk','8 min','步行 约8分钟'],['walk','1 min','步行 1分钟'],['walk','10 min','步行上坡 约10分钟'],['walk','5 min','上台阶 约5分钟'],['walk','10 min','步行 约10分钟'],['walk','15 min','步行 约15分钟'],['car','7 min','打车 约7分钟'],['walk','1 min','过马路'],['lrt','~20 min','轻轨 妈阁→路氹西 约15分钟 + 步行5分钟'],['walk','6 min','步行 约6分钟'],['walk','15 min','步行 约15分钟'],['walk','5 min','室内连廊 约5分钟'],['car','5 min','打车 约5分钟'],['car','15 min','打车 约15分钟'],['car','15 min','打车 约15分钟'],['train','~1 hr','过关后高铁回广州南 约1小时']];
+const ML={train:'Train',walk:'Walk',car:'Taxi',bus:'Free shuttle',lrt:'LRT',border:'Border'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let k=0;S.forEach(s=>{if(s.lat)s.k=++k});
 document.getElementById('nstops').textContent=S.length;
@@ -272,7 +277,7 @@ document.getElementById('tl').innerHTML=S.map((s,i)=>`
  <div class="st"><h3>${esc(s.n)}<small>${esc(s.z)}</small></h3>
   <div class="meta"><span class="chip t">${s.t}</span>${s.hot?'<span class="chip hot">Hot spot</span>':''}${s.loc?'<span class="chip loc">Local favourite</span>':''}${s.warn?'<span class="chip warn">Check days</span>':''}${s.cost?`<span class="chip">MOP ${s.cost}</span>`:''}</div>
   <p>${esc(s.d)}</p>${s.x?`<ul>${s.x.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}
- </div></div>${s.m?`<div class="move">${esc(s.m)}</div>`:''}</li>`).join('');
+ </div></div>${MV[i]?`<div class="move ${MV[i][0]}"><span class="mi"><svg viewBox="0 0 24 24">${MI[MV[i][0]]}</svg>${ML[MV[i][0]]} · <b>${MV[i][1]}</b></span><span class="mz">${MV[i][2]}</span></div>`:''}</li>`).join('');
 
 /* map */
 const svg=document.getElementById('map'),fig=document.getElementById('fig'),pop=document.getElementById('pop');
